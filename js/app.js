@@ -30,6 +30,14 @@
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
     setTimeout(() => t.remove(), 2200);
   }
+  function confirmar(msg, sim = 'Sim') {
+    return new Promise((ok) => {
+      $('#modalBody').innerHTML = `<h2 style="margin:4px 0 16px">${esc(msg)}</h2><div class="row"><button class="btn pri grow" id="cSim">${esc(sim)}</button><button class="btn grow" id="cNao">Cancelar</button></div>`;
+      const dlg = $('#modal'); if (!dlg.open) dlg.showModal();
+      $('#cSim').onclick = () => { dlg.close(); ok(true); };
+      $('#cNao').onclick = () => { dlg.close(); ok(false); };
+    });
+  }
   const thumb = (id, cls = '') => { const e = EX[id]; return e ? `<div class="paper ${cls}">${Figura.svgFor(e, { fit: 1 })}</div>` : '<div class="paper"></div>'; };
   new MutationObserver(() => requestAnimationFrame(() => Figura.fit(app))).observe(app, { childList: true, subtree: true });
   const gruposDe = (t) => [...new Set(t.itens.map((i) => EX[i.ex] && EX[i.ex].grupo).filter((g) => g && g !== 'cardio'))];
@@ -116,11 +124,11 @@
       const s = garantirSessao(); const i = +c.dataset.carga;
       s.cargas[i] = c.value; if (c.value !== '') S.cargas[t.itens[i].ex] = c.value; salvar();
     };
-    $('#fim').onclick = () => {
+    $('#fim').onclick = async () => {
       const s = garantirSessao();
       const itens = t.itens.map((it, i) => ({ ex: it.ex, s: it.s, feitos: (s.feito[i] || []).filter(Boolean).length, carga: s.cargas[i] || '' }));
       const feitos = itens.reduce((a, x) => a + x.feitos, 0);
-      if (!feitos && !confirm('Nenhuma série marcada. Salvar mesmo assim?')) return;
+      if (!feitos && !(await confirmar('Nenhuma série marcada. Salvar mesmo assim?', 'Salvar'))) return;
       S.hist.unshift({ data: new Date().toISOString(), treinoId: t.id, nome: t.nome, itens, min: Math.max(1, Math.round((Date.now() - (s.inicio || Date.now())) / 60000)) });
       S.sessao = null; salvar(); pararTimer();
       toast('Treino salvo! 💪'); location.hash = '#mais';
@@ -201,12 +209,12 @@
     h += `</div>`;
     app.innerHTML = h;
     $('#semana').onchange = (ev) => { const s = ev.target.closest('[data-dia]'); S.semana[s.dataset.dia] = s.value || null; salvar(); toast(DIAS[s.dataset.dia] + ': ' + (s.value ? treino(s.value).nome : 'descanso')); };
-    app.onclick = (ev) => {
+    app.onclick = async (ev) => {
       const d = ev.target.closest('[data-dup]'), x = ev.target.closest('[data-del]');
       if (d) { const t = clone(treino(d.dataset.dup)); t.id = 't-' + Date.now().toString(36); t.nome += ' (cópia)'; delete t.fixo; S.treinos.push(t); salvar(); render(); }
       if (x) {
         const t = treino(x.dataset.del);
-        if (!confirm('Excluir "' + t.nome + '"?')) return;
+        if (!(await confirmar('Excluir "' + t.nome + '"?', 'Excluir'))) return;
         S.treinos = S.treinos.filter((y) => y !== t);
         for (const k in S.semana) if (S.semana[k] === t.id) S.semana[k] = null;
         salvar(); render();
@@ -358,9 +366,9 @@
         <button class="btn ghost" id="restaurar">Restaurar Treino I e II da ficha</button></div>
       <p class="mut small" style="margin-top:18px">Desenhos originais feitos em código para este app. O atleta "Rafa" é um personagem fictício. Sem anúncios, sem login, sem servidor.</p>`;
     app.innerHTML = h;
-    app.onclick = (ev) => {
+    app.onclick = async (ev) => {
       const d = ev.target.closest('[data-delh]');
-      if (d && confirm('Apagar este registro?')) { S.hist.splice(+d.dataset.delh, 1); salvar(); render(); }
+      if (d && (await confirmar('Apagar este registro?', 'Apagar'))) { S.hist.splice(+d.dataset.delh, 1); salvar(); render(); }
     };
     $('#exp').onclick = () => {
       const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
