@@ -47,6 +47,7 @@
   const rotas = { hoje: telaHoje, treinos: telaTreinos, catalogo: telaCatalogo, personal: telaPersonal, mais: telaMais, editor: telaEditor, ver: telaVer };
   function render() {
     Figura.stopAll();
+    if ($('#modal').open) $('#modal').close();
     const [r, arg] = (location.hash.slice(1) || 'hoje').split('/');
     const fn = rotas[r] || telaHoje;
     const aba = { editor: 'treinos', ver: 'treinos' }[r] || r;
@@ -149,6 +150,13 @@
   $('#timer').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.tm === 'stop') pararTimer(); else { tmFim += 15000; tmTot += 15; } };
 
   // ---------- Modal de exercício ----------
+  function trilhaNome(e) {
+    const t = e.trilha;
+    if (t === 'neck') return e.grupo === 'perna' || e.grupo === 'panturrilha' ? 'barra/tronco' : 'cabeça e tronco';
+    if (t === 'hip') return 'quadril';
+    if (t === 'anN') return 'perna';
+    return (e.props || []).some((p) => ['anilha', 'barraF'].includes(p[0])) ? 'barra' : (e.props || []).some((p) => /halter/.test(p[0])) ? 'mão/halter' : 'mão';
+  }
   function abrirExercicio(id) {
     const e = EX[id]; if (!e) return;
     const g = GR[e.grupo];
@@ -157,14 +165,29 @@
       <span class="tag" style="--c:${g.cor}">${g.nome}</span>
       <h2 style="margin:6px 0 2px">${esc(e.nome)}</h2>
       <div class="mut small">${esc(e.musculos)} · ${esc(e.equip)}</div>
-      <div class="paper modal-fig" id="mfig" style="margin-top:12px">${Figura.svgFor(e, { t: 0 })}</div>
+      <div class="paper modal-fig" id="mfig" style="margin-top:12px">${Figura.svgFor(e, { t: 0, trilha: 1 })}</div>
+      <div class="ctrl" id="ctrl">
+        <button class="icon-btn" data-c="play" aria-label="Pausar">❚❚</button>
+        <input type="range" min="0" max="100" value="0" id="pos" aria-label="Posição do movimento">
+        <button class="btn sm" data-c="lento" aria-pressed="false">Câmera lenta</button>
+      </div>
+      <div class="legenda mut small">${e.cardio ? '' : '<span class="pt"></span> início <span class="pt vazio2"></span> fim · tracejado verde = caminho correto da '}${e.cardio ? '' : esc(trilhaNome(e))}</div>
       <div class="row" style="margin-top:12px"><b>Sugestão:</b><span>${e.series > 1 ? e.series + ' × ' : ''}${esc(e.reps)}</span></div>
+      <h3 style="margin-top:12px">Como fazer</h3>
       <ul class="dicas">${e.dicas.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+      ${e.erros && e.erros.length ? `<div class="erros"><h3>⚠ Evite (risco de lesão)</h3><ul class="dicas">${e.erros.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
       <div class="card" style="margin-top:14px;padding:12px"><label class="f" for="addT">Adicionar a um treino</label>
         <div class="row"><select id="addT" class="grow">${opts}<option value="__novo">+ Novo treino</option></select><button class="btn pri sm" id="addBtn">Adicionar</button></div></div>`;
     const dlg = $('#modal');
     if (!dlg.open) dlg.showModal();
-    Figura.animate($('#mfig'), e);
+    Figura.enquadrar($('#mfig'), e);
+    const anim = Figura.animate($('#mfig'), e);
+    $('#ctrl').onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b || !anim) return;
+      if (b.dataset.c === 'play') { if (anim.pausado) { anim.tocar(); b.textContent = '❚❚'; } else { anim.pausar(+$('#pos').value / 100); b.textContent = '▶'; } }
+      if (b.dataset.c === 'lento') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); anim.velocidade(on ? 0.35 : 1); }
+    };
+    $('#pos').oninput = (ev) => { anim.pausar(+ev.target.value / 100); $('[data-c=play]').textContent = '▶'; };
     $('#addBtn').onclick = () => {
       const v = $('#addT').value;
       if (v === '__novo') { dlg.close(); location.hash = '#editor/novo?' + id; return; }
