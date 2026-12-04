@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu Treino</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="App pessoal de treinos: catálogo ilustrado, treino do dia, semana e personal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><span class="logo" aria-hidden="true"></span><b>Meu Treino</b></div>
+  <div class="topo-dir" id="topoInfo"></div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<div class="timer" id="timer" hidden>
+  <div class="timer-bar"><i id="timerFill"></i></div>
+  <span>Descanso</span><b id="timerTxt">60</b>
+  <button data-tm="+15">+15s</button><button data-tm="stop">Pular</button>
+</div>
+
+<nav class="abas" id="abas">
+  <a href="#hoje" data-aba="hoje"><svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M3 8v8M21 8v8M6 12h12"/></svg>Hoje</a>
+  <a href="#treinos" data-aba="treinos"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>Treinos</a>
+  <a href="#catalogo" data-aba="catalogo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Exercícios</a>
+  <a href="#personal" data-aba="personal"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/><path d="M17 4l2-2M19 7h2"/></svg>Personal</a>
+  <a href="#mais" data-aba="mais"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Histórico</a>
+</nav>
+
+<dialog id="modal"><div id="modalBody"></div></dialog>
+
+<script src="js/figura.js"></script>
+<script src="data/exercicios.js"></script>
+<script src="data/treinos.js"></script>
+<script src="js/personal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
