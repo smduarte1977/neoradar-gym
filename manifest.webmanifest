@@ -1,12 +1,12 @@
 {
-  "name": "Meu Treino",
-  "short_name": "Meu Treino",
-  "description": "App pessoal de treinos com exercícios ilustrados.",
+  "name": "NeoRadar | GYM",
+  "short_name": "NeoRadar GYM",
+  "description": "Treinos ilustrados, check-in, HIIT, calorias, fotos de antes e depois e personal por voz. Funciona offline.",
   "start_url": "./#hoje",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#0a1324",
+  "theme_color": "#0a1324",
   "lang": "pt-BR",
   "icons": [
     { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },

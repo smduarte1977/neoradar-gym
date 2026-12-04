@@ -67,13 +67,13 @@
     });
     if (o.cardio) {
       const c = shuffle(['esteira', 'eliptico', 'bicicleta'], r);
-      itens.unshift({ ex: c[0], s: 1, r: '5-10 min', obs: 'aquecimento' });
-      if (o.cardio > 1) itens.push({ ex: c[1], s: 1, r: '15-20 min', obs: 'final do treino' });
+      itens.unshift({ ex: c[0], s: 1, r: '5-10 min', obs: L('aquecimento', 'warm-up') });
+      if (o.cardio > 1) itens.push({ ex: c[1], s: 1, r: '15-20 min', obs: L('final do treino', 'end of workout') });
     } else {
-      itens.unshift({ ex: 'eliptico', s: 1, r: '5 min', obs: 'aquecimento' });
+      itens.unshift({ ex: 'eliptico', s: 1, r: '5 min', obs: L('aquecimento', 'warm-up') });
     }
-    const nomes = grupos.map((g) => (GRUPOS.find((x) => x.id === g) || {}).nome).join(', ');
-    return { id: 'p-' + Date.now().toString(36) + '-' + nome, nome: 'Treino ' + nome, desc: nomes, itens };
+    const nomes = grupos.map((g) => grN(GRUPOS.find((x) => x.id === g) || { nome: g })).join(', ');
+    return { id: 'p-' + Date.now().toString(36) + '-' + nome, nome: L('Treino ', 'Workout ') + nome, desc: nomes, itens };
   }
 
   function plano(cfg, seed) {
@@ -98,9 +98,54 @@
     const pares = [['peito', 'triceps'], ['costas', 'biceps'], ['perna', 'gluteo', 'panturrilha'], ['ombro', 'abdomen']];
     pares.sort((a, b) => Math.max(...a.map((g) => ultimo[g])) - Math.max(...b.map((g) => ultimo[g])) || r() - 0.5);
     const t = sessao(pares[0], cfg, r, 'do dia');
-    t.nome = 'Sugestão do Personal';
+    t.nome = L('Sugestão do Personal', 'Coach suggestion');
     return t;
   }
 
-  window.Personal = { plano, hoje, DIAS };
+  // ---------- HIIT ----------
+  const HIIT_EX = ['polichinelo', 'agachamento-corpo', 'mountain-climber', 'joelho-alto', 'agachamento-salto'];
+  function hiitCfg(nivel, rodadas, r) {
+    const t = { iniciante: [20, 40], intermediario: [30, 30], avancado: [40, 20] }[nivel] || [30, 30];
+    let ex = HIIT_EX.slice();
+    if (nivel === 'iniciante') ex = ex.filter((x) => x !== 'agachamento-salto');
+    if (r) ex = shuffle(ex, r).slice(0, 4);
+    return { trabalho: t[0], descanso: t[1], rodadas, ex };
+  }
+  function hiitTreino(nivel) {
+    const h = hiitCfg(nivel, nivel === 'iniciante' ? 10 : 16);
+    return { id: 'hiit-20', nome: 'HIIT ' + Math.round((h.rodadas * (h.trabalho + h.descanso)) / 60 + 5) + ' min', desc: L('Intervalado de alta intensidade, sem aparelho', 'High-intensity intervals, no equipment'),
+      itens: [{ ex: 'eliptico', s: 1, r: '5 min', obs: L('aquecimento', 'warm-up') }], hiit: h };
+  }
+
+  // ---------- Trilhas a partir do perfil ----------
+  function trilhas(perfil, seed) {
+    const cfg = { objetivo: perfil.objetivo, nivel: perfil.nivel, dias: perfil.dias || 3, tempo: perfil.tempo || 60, foco: perfil.foco || [] };
+    const r = rng(seed || Date.now());
+    const queima = cfg.objetivo === 'emagrecer' || cfg.objetivo === 'condicionamento';
+    // Trilha A: divisão clássica por grupos
+    const a = plano(cfg, seed);
+    if (queima) a.treinos.forEach((t) => (t.hiit = hiitCfg(cfg.nivel, 8, r)));
+    // Trilha B: corpo inteiro + HIIT
+    const fb = [['perna', 'peito', 'costas', 'ombro', 'abdomen'], ['gluteo', 'costas', 'peito', 'biceps', 'triceps', 'abdomen']];
+    const cfgB = Object.assign({}, cfg, { tempo: Math.max(30, cfg.tempo - 15) });
+    const diasB = Math.min(cfg.dias, 4);
+    const b = { dias: DIAS[diasB] || DIAS[3], treinos: [] };
+    for (let i = 0; i < diasB; i++) {
+      const t = sessao(fb[i % 2], cfgB, r, 'ABCD'[i]);
+      t.desc = L('Corpo inteiro', 'Full body') + ' + HIIT';
+      t.hiit = hiitCfg(cfg.nivel, queima ? 12 : 8, r);
+      b.treinos.push(t);
+    }
+    const nomeObj = { hipertrofia: L('ganho de massa', 'muscle gain'), forca: L('força', 'strength'), emagrecer: L('emagrecimento', 'fat loss'), condicionamento: L('condicionamento', 'conditioning') }[cfg.objetivo];
+    return [
+      { id: 'A', nome: L('Trilha 1: musculação por grupos', 'Track 1: split by muscle group'),
+        desc: L(`${a.treinos.length} treinos por semana, cada dia focado em grupos diferentes. Bom para ${nomeObj}.`, `${a.treinos.length} workouts a week, each day on different muscle groups. Good for ${nomeObj}.`) + (queima ? L(' Termina com HIIT curto.', ' Ends with a short HIIT.') : ''),
+        plano: a },
+      { id: 'B', nome: L('Trilha 2: corpo inteiro + HIIT', 'Track 2: full body + HIIT'),
+        desc: L(`${b.treinos.length} treinos mais curtos, o corpo todo em cada dia e um bloco de HIIT no final. Gasta mais calorias por minuto.`, `${b.treinos.length} shorter workouts, whole body each day and a HIIT block at the end. Burns more calories per minute.`),
+        plano: b }
+    ];
+  }
+
+  window.Personal = { plano, hoje, DIAS, trilhas, hiitCfg, hiitTreino, HIIT_EX };
 })();

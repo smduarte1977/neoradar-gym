@@ -145,7 +145,7 @@
     o[KO] = O;
   }
 
-  const BASE = { x: 150, y: 190, T: 180, H: 0, E: 0, K: 0, k: 0, A: [4, 8], a: [-4, 4], L: [2, 0], l: [-3, -2], Ao: [0, 0] };
+  const BASE = { x: 150, y: 190, T: 180, H: 0, E: 0, K: 0, k: 0, salto: 0, A: [4, 8], a: [-4, 4], L: [2, 0], l: [-3, -2], Ao: [0, 0] };
 
   // Cinemática: devolve todas as articulações em coordenadas do desenho
   function solve(p0, view) {
@@ -259,6 +259,7 @@
     const view = ex.view || 's';
     const J = solve(pose, view);
     anchor(J, ex.anchor || (ex.chao !== false ? ['chao'] : null));
+    if (J.p.salto) shift(J, 0, -J.p.salto);
     const p = J.p, a = J.ang;
     const shortsN = view === 's' ? thighShorts(id) : thighShorts(id);
     const far = view === 's';

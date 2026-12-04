@@ -11,7 +11,8 @@ window.GRUPOS = [
   { id: 'gluteo', nome: 'Glúteo', cor: '#d14fd1' },
   { id: 'panturrilha', nome: 'Panturrilha', cor: '#0fa3b1' },
   { id: 'abdomen', nome: 'Abdômen', cor: '#e5533d' },
-  { id: 'cardio', nome: 'Cardio', cor: '#d1162e' }
+  { id: 'cardio', nome: 'Cardio', cor: '#d1162e' },
+  { id: 'hiit', nome: 'HIIT', cor: '#ffb020' }
 ];
 
 (function () {
@@ -381,7 +382,33 @@ window.GRUPOS = [
       a: { A: [8, 8], a: [8, 8], L: [2, 0], l: [2, 0] },
       b: { A: [162, 172], a: [162, 172], L: [18, 18], l: [18, 18] },
       props: [],
-      dicas: ['Abra pernas e braços ao mesmo tempo.', 'Aterrisse com os joelhos levemente dobrados.', 'Bom para aquecer.'] }
+      dicas: ['Abra pernas e braços ao mesmo tempo.', 'Aterrisse com os joelhos levemente dobrados.', 'Bom para aquecer.'] },
+
+    // ---------------- HIIT (peso do corpo) ----------------
+    { id: 'agachamento-salto', nome: 'Agachamento com salto', grupo: 'hiit', musculos: 'Pernas, glúteo e cardio', equip: 'Peso do corpo', hiit: true, met: 8,
+      trilha: 'neck', dur: 1300, series: 1, reps: '30-40 s',
+      a: { T: 140, H: -6, rel: 1, A: [-30, 10], a: [-30, 10], L: [86, -28], l: [84, -30] },
+      b: { T: 180, H: 0, A: [118, 128], a: [118, 128], L: [2, 0], l: [-2, -2], K: 38, salto: 26 },
+      props: [],
+      dicas: ['Desça como no agachamento, peito aberto.', 'Exploda para cima usando os braços.', 'Aterrisse macio, já descendo para o próximo.'] },
+    { id: 'mountain-climber', nome: 'Escalador (mountain climber)', grupo: 'hiit', musculos: 'Core, ombros e cardio', equip: 'Peso do corpo', hiit: true, met: 8,
+      anchor: ['mao', 214, 294], suave: true, dur: 800, trilha: false, series: 1, reps: '30-40 s',
+      a: { T: 114, H: -6, A: [0, 0], a: [0, 0], L: [-66, -66], l: [72, -28], K: -30, k: -10 },
+      b: { L: [72, -28], l: [-66, -66], K: -10, k: -30 },
+      props: [['path', 'M14,300H286', 'mat']],
+      dicas: ['Posição de prancha alta, mãos abaixo dos ombros.', 'Traga um joelho de cada vez em direção ao peito.', 'Quadril baixo e abdômen firme.'] },
+    { id: 'joelho-alto', nome: 'Corrida parada com joelho alto', grupo: 'hiit', musculos: 'Pernas, core e cardio', equip: 'Peso do corpo', hiit: true, met: 8,
+      suave: true, dur: 700, trilha: false, series: 1, reps: '30-40 s',
+      a: { A: [-34, 56], a: [40, 120], L: [92, -4], l: [-4, -12] },
+      b: { A: [40, 120], a: [-34, 56], L: [-4, -12], l: [92, -4] },
+      props: [],
+      dicas: ['Suba os joelhos até a altura do quadril.', 'Braços acompanham o ritmo.', 'Pise na ponta dos pés.'] },
+    { id: 'agachamento-corpo', nome: 'Agachamento livre (sem peso)', grupo: 'hiit', musculos: 'Quadríceps e glúteo', equip: 'Peso do corpo', hiit: true, met: 6,
+      trilha: 'neck', series: 3, reps: '15-20',
+      a: { rel: 1, T: 180, A: [2, 2], a: [2, 2], L: [2, 0], l: [-2, -1] },
+      b: { T: 146, H: -6, A: [128, 126], a: [128, 126], L: [88, -30], l: [86, -32] },
+      props: [],
+      dicas: ['Pés na largura dos ombros.', 'Leve os braços à frente para equilibrar ao descer.', 'Desça até as coxas ficarem paralelas ao chão.'] }
   ];
 })();
 
@@ -440,6 +467,10 @@ window.GRUPOS = [
     'prancha': ['Quadril caindo (força a lombar).', 'Prender a respiração.'],
     'obliquo-cross': ['Girar o quadril junto.', 'Puxar só com o braço.'],
     'elevacao-pernas': ['Balançar o corpo.', 'Arquear a lombar na descida.'],
+    'agachamento-salto': ['Aterrissar com o joelho travado ou entrando para dentro.', 'Pousar no calcanhar fazendo barulho.'],
+    'mountain-climber': ['Quadril empinado.', 'Ombros passando muito à frente das mãos.'],
+    'joelho-alto': ['Tronco caindo para trás.', 'Pisar com o calcanhar.'],
+    'agachamento-corpo': ['Joelhos entrando para dentro.', 'Calcanhar saindo do chão.'],
     'abdominal-polia': ['Sentar nos calcanhares (movimento sai do quadril).', 'Puxar com os braços.']
   };
   for (const e of window.EXERCICIOS) e.erros = E[e.id] || [];
