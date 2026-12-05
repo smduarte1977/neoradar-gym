@@ -40,15 +40,14 @@ h3 { font: 700 17px/22px var(--font-sans); }
 .topo { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: rgba(10,19,36,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--mist); }
-.wm { font: 700 24px/1 var(--font-display); letter-spacing: .01em; }
-.wm .neo { color: var(--signal); }
+.logo-h { width: 140px; height: auto; display: block; }
 .fio { width: 1px; height: 22px; background: var(--silver); opacity: .6; }
 .produto { font: 700 24px/1 var(--font-display); color: var(--signal); letter-spacing: .04em; }
 .topo-dir { display: flex; align-items: center; gap: 6px; }
 .topo-dir .btn.sm { min-height: 36px; padding: 0 10px; }
 .voz-topo svg, .voz-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
-@media (max-width: 380px) { .voz-topo span { display: none; } .wm, .produto { font-size: 21px; } }
+@media (max-width: 440px) { .voz-topo span { display: none; } .topo { padding-left: 12px; padding-right: 12px; } .marca { gap: 8px; } }
 
 main { max-width: 980px; margin: 0 auto; padding: 18px 16px 24px; outline: none; }
 .sec { margin: 24px 0 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }

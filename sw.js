@@ -1,7 +1,7 @@
 // Guarda os arquivos para o app abrir mesmo sem internet na academia.
-const CACHE = 'neoradargym-v3';
+const CACHE = 'neoradargym-v4';
 const ARQ = ['./', 'index.html', 'css/estilo.css', 'js/i18n.js', 'js/db.js', 'js/figura.js', 'js/personal.js', 'js/voz.js', 'js/ia-fotos.js', 'js/nuvem.js', 'js/app.js',
-  'data/exercicios.js', 'data/exercicios-en.js', 'data/treinos.js', 'img/icone.svg', 'img/icone-192.png', 'manifest.webmanifest',
+  'data/exercicios.js', 'data/exercicios-en.js', 'data/treinos.js', 'img/neoradar-favicon-64.png', 'img/neoradar-horizontal-fundo-escuro.png', 'img/icone-192.png', 'manifest.webmanifest',
   'fonts/BigShoulders-Bold.ttf', 'fonts/InstrumentSans-Regular.ttf', 'fonts/InstrumentSans-Bold.ttf', 'fonts/DMMono-Regular.ttf'];
 // Bibliotecas externas que não mudam (IA de fotos, cliente da nuvem): cache primeiro
 const FIXOS = ['cdn.jsdelivr.net', 'storage.googleapis.com'];
